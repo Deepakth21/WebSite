@@ -122,116 +122,6 @@ const PROJECTS = [
 //   { name: "pg-ledger", desc: "Lightweight double-entry ledger primitives for Postgres.", lang: "Go", stars: "410", forks: 33 },
 // ];
 
-const POSTS = [
-  {
-    slug: "designing-scalable-apis",
-    title: "Designing Scalable APIs: Lessons From Production",
-    sub: "A practical guide to building APIs that remain reliable as traffic grows.",
-    excerpt: "Most API design advice stops at REST verbs and status codes. Here's what actually matters once you're serving real traffic.",
-    category: "Software Architecture",
-    tags: ["typescript", "architecture", "apis"],
-    date: "2026-06-02",
-    updated: "2026-07-14",
-    readingTime: "9 min",
-    featured: true,
-    content: `
-      <p>Most API design advice stops at REST verbs and status codes. That's fine for a tutorial, but it doesn't cover what actually breaks once real traffic hits the system: pagination that falls over past a million rows, retries that quietly double-charge a customer, and versioning strategies nobody agreed on in advance.</p>
-      <h2>Start with the failure modes</h2>
-      <p>Before naming a single endpoint, I write down how each operation fails: what happens on a timeout, a duplicate request, a partial write. Idempotency keys and clear retry semantics come from this exercise, not from a style guide.</p>
-      <pre><code>POST /payments
-Idempotency-Key: 7c1b2e...
-{
-  "amount": 4200,
-  "currency": "usd"
-}</code></pre>
-      <h2>Version for your consumers, not your convenience</h2>
-      <p>Path-based versioning is easy to implement and painful to deprecate. I've had better luck with additive changes plus a documented deprecation window, reserving a breaking version bump for when it's genuinely unavoidable.</p>
-      <blockquote>The API you ship is a contract. Every field you add is easy to keep; every field you remove is a migration project for someone else's team.</blockquote>
-      <h2>Measure the boring things</h2>
-      <p>p99 latency gets the attention, but error budget burn during deploys and retry amplification during partial outages are usually what pages someone at 3am. Instrument those before you need them.</p>
-    `,
-  },
-  {
-    slug: "postgres-connection-pooling",
-    title: "The Connection Pool Mistake That Took Down Checkout",
-    sub: "A postmortem-shaped walkthrough of a pooling misconfiguration and what fixed it.",
-    excerpt: "A single default pool size setting was quietly capping our checkout throughput at 15% of what the database could handle.",
-    category: "Backend Development",
-    tags: ["postgresql", "backend", "incident"],
-    date: "2026-05-18",
-    updated: "2026-05-18",
-    readingTime: "6 min",
-    featured: false,
-    content: `
-      <p>The database wasn't the bottleneck. Our connection pool was — and it took a graph of queued queries during a traffic spike to notice.</p>
-      <h2>What we saw</h2>
-      <p>Checkout latency climbed steadily during a promotional spike, even though CPU and I/O on the database instance stayed comfortably under load. That mismatch was the first clue.</p>
-      <h2>The root cause</h2>
-      <p>Our pool size had been left at a framework default sized for a single small service, not the dozen replicas we were now running. Every replica was capping out well below what Postgres could actually serve.</p>
-      <h2>The fix, and the guardrail</h2>
-      <p>We recalculated pool size from replica count and per-connection cost, then added an alert on pool queue depth so this class of problem shows up long before checkout does.</p>
-    `,
-  },
-  {
-    slug: "ci-cd-multiple-deploys-a-day",
-    title: "Getting to Multiple Deploys a Day Without More Incidents",
-    sub: "The pipeline and process changes that made frequent deploys boring instead of risky.",
-    excerpt: "Deploying more often didn't cause more incidents for us — it caused fewer, once we changed how we shipped.",
-    category: "DevOps",
-    tags: ["cicd", "devops", "reliability"],
-    date: "2026-04-09",
-    updated: "2026-04-09",
-    readingTime: "7 min",
-    featured: false,
-    content: `
-      <p>Going from weekly releases to several a day sounds like it should increase risk. In practice, it lowered ours — because each deploy became small enough to reason about.</p>
-      <h2>Smaller batches, smaller blast radius</h2>
-      <p>A deploy containing one week of changes is hard to bisect when something breaks. A deploy containing one merged PR usually isn't.</p>
-      <h2>Automated rollback, not manual heroics</h2>
-      <p>We wired error-rate and latency thresholds directly into the pipeline so a bad deploy rolls itself back before an on-call engineer even gets paged.</p>
-      <h2>Feature flags decoupled deploy from release</h2>
-      <p>Shipping code and turning on a feature became two separate, much lower-risk decisions.</p>
-    `,
-  },
-  {
-    slug: "system-design-interview-notes",
-    title: "What I Actually Look For in System Design Interviews",
-    sub: "Notes from the interviewer's side of the table, after a few hundred of these.",
-    excerpt: "It's rarely about landing on the 'correct' architecture — it's about how someone reasons under uncertainty.",
-    category: "System Design",
-    tags: ["career", "system-design", "interviewing"],
-    date: "2026-03-22",
-    updated: "2026-03-22",
-    readingTime: "5 min",
-    featured: false,
-    content: `
-      <p>Candidates often assume there's a single correct architecture I'm waiting for them to guess. There isn't. What I'm actually watching for is how someone handles ambiguity.</p>
-      <h2>Ask about scale before designing for it</h2>
-      <p>Designing for a million users when the real number is a thousand is a red flag as much as under-designing is.</p>
-      <h2>Trade-offs out loud</h2>
-      <p>Naming the trade-off of a choice — consistency versus availability, cost versus latency — tells me far more than the choice itself.</p>
-    `,
-  },
-  {
-    slug: "automating-the-boring-parts",
-    title: "Automate the Parts of the Job Nobody Wants to Do",
-    sub: "Small internal tools compound faster than most feature work.",
-    excerpt: "The highest-leverage code I've written this year isn't customer-facing at all.",
-    category: "Developer Productivity",
-    tags: ["automation", "tooling", "productivity"],
-    date: "2026-02-11",
-    updated: "2026-02-11",
-    readingTime: "4 min",
-    featured: false,
-    content: `
-      <p>The highest-leverage code I wrote this year never shipped to a customer. It's a script that generates changelog entries from merged PRs, and it saves the whole team a genuinely tedious hour every release.</p>
-      <h2>Look for the recurring five-minute task</h2>
-      <p>Anything a team does by hand more than a few times a month is worth automating, even imperfectly.</p>
-      <h2>Ship it rough, then iterate</h2>
-      <p>An internal tool doesn't need the polish of a product feature. Get it working, get it adopted, refine later.</p>
-    `,
-  },
-];
 
 /* =========================================================
    THEME
@@ -415,115 +305,263 @@ document.getElementById("project-filters").addEventListener("click", (e) => {
 })();*/
 
 /* =========================================================
-   BLOG — categories, search, featured post, article overlay
+   MISCELLANEOUS — personal creations. Add an entry to list a new one.
 ========================================================= */
-const categories = ["all", ...new Set(POSTS.map((p) => p.category))];
-document.getElementById("blog-categories").innerHTML = categories
-  .map((c, i) => `<button class="filter-btn ${i === 0 ? "is-active" : ""}" data-cat="${c}">${c === "all" ? "All" : c}</button>`)
-  .join("");
+const CREATIONS = [
+  {
+    title: "Markdown Live Preview",
+    desc: "Write Markdown on the left and see it rendered on the right as you type. Open or download .md files and export to HTML.",
+    tags: ["markdown", "editor", "tool"],
+    url: "tools/markdown-preview.html",
+    label: "Open editor",
+  },
+];
 
-let activeCategory = "all";
+(function renderCreations() {
+  document.getElementById("creation-grid").innerHTML = CREATIONS.map(
+    (c) => `
+    <article class="project-card creation-card">
+      <h3>${c.title}</h3>
+      <p class="project-desc">${c.desc}</p>
+      <div class="project-tags">${c.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div>
+      <div class="project-actions">
+        <a class="btn btn-primary btn-sm" href="${c.url}">${c.label} →</a>
+      </div>
+    </article>`
+  ).join("");
+})();
+
+/* =========================================================
+   BLOG — posts are Markdown files in /posts.
+   To add a post: create posts/my-post.md (with front matter,
+   see posts/README.md) and add "my-post.md" to posts/index.json.
+========================================================= */
+let POSTS = [];
 let searchTerm = "";
 
+const overlay = document.getElementById("article-overlay");
+const articleContent = document.getElementById("article-content");
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
 function formatDate(iso) {
-  return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  if (!iso) return "";
+  const d = new Date(iso);
+  return isNaN(d) ? iso : d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
+
+// Parses a "---" front matter block: `key: value` lines, `tags: [a, b]` lists.
+function parseMarkdownFile(text) {
+  const meta = {};
+  let body = text.replace(/^﻿/, "");
+  const m = body.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+  if (m) {
+    body = body.slice(m[0].length);
+    m[1].split(/\r?\n/).forEach((line) => {
+      const idx = line.indexOf(":");
+      if (idx === -1) return;
+      const key = line.slice(0, idx).trim();
+      let val = line.slice(idx + 1).trim();
+      if (/^\[.*\]$/.test(val)) {
+        val = val.slice(1, -1).split(",").map((v) => v.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
+      } else {
+        val = val.replace(/^["']|["']$/g, "");
+        if (val === "true") val = true;
+        else if (val === "false") val = false;
+      }
+      meta[key] = val;
+    });
+  }
+  return { meta, body };
+}
+
+function excerptFrom(body) {
+  const plain = body
+    .replace(/```[\s\S]*?```/g, "")
+    .replace(/^#.*$/gm, "")
+    .replace(/[*_`>#\[\]()!-]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return plain.length > 160 ? plain.slice(0, 157) + "…" : plain;
+}
+
+async function loadPosts() {
+  const res = await fetch("posts/index.json", { cache: "no-cache" });
+  if (!res.ok) throw new Error("Could not load posts/index.json");
+  const files = await res.json();
+
+  const loaded = await Promise.all(
+    files.map(async (file) => {
+      try {
+        const r = await fetch(`posts/${file}`, { cache: "no-cache" });
+        if (!r.ok) return null;
+        const { meta, body } = parseMarkdownFile(await r.text());
+        if (meta.draft === true) return null;
+        const words = body.split(/\s+/).filter(Boolean).length;
+        return {
+          slug: file.replace(/\.md$/i, ""),
+          title: meta.title || file,
+          sub: meta.subtitle || "",
+          excerpt: meta.excerpt || excerptFrom(body),
+          tags: Array.isArray(meta.tags) ? meta.tags : meta.tags ? [meta.tags] : [],
+          date: meta.date || "",
+          updated: meta.updated || meta.date || "",
+          readingTime: `${Math.max(1, Math.round(words / 220))} min`,
+          featured: meta.featured === true,
+          body,
+        };
+      } catch {
+        return null;
+      }
+    })
+  );
+
+  return loaded.filter(Boolean).sort((a, b) => String(b.date).localeCompare(String(a.date)));
 }
 
 function renderFeatured() {
-  const featured = POSTS.find((p) => p.featured);
-  if (!featured) return;
   const el = document.getElementById("featured-post");
+  const featured = POSTS.find((p) => p.featured);
+  if (!featured || searchTerm.trim()) { el.hidden = true; return; }
+  el.hidden = false;
+  el.dataset.slug = featured.slug;
   el.innerHTML = `
     <div class="fp-visual"><span>Featured</span></div>
     <div class="fp-copy">
-      <div class="fp-meta"><span>${featured.category}</span><span>${formatDate(featured.date)}</span><span>${featured.readingTime}</span></div>
-      <h3>${featured.title}</h3>
-      <p>${featured.excerpt}</p>
+      <div class="fp-meta"><span>${formatDate(featured.date)}</span><span>${featured.readingTime}</span></div>
+      <h3>${escapeHtml(featured.title)}</h3>
+      <p>${escapeHtml(featured.excerpt)}</p>
     </div>`;
-  el.addEventListener("click", () => openArticle(featured.slug));
 }
-renderFeatured();
 
 function renderPosts() {
+  renderFeatured();
   const grid = document.getElementById("post-grid");
   const empty = document.getElementById("blog-empty");
+  const featuredEl = document.getElementById("featured-post");
+  const featuredSlug = featuredEl.hidden ? null : featuredEl.dataset.slug;
   const q = searchTerm.trim().toLowerCase();
 
   const list = POSTS.filter((p) => {
-    if (p.featured) return false;
-    const catMatch = activeCategory === "all" || p.category === activeCategory;
-    const text = `${p.title} ${p.excerpt} ${p.tags.join(" ")} ${p.category}`.toLowerCase();
-    const searchMatch = q === "" || text.includes(q);
-    return catMatch && searchMatch;
+    if (p.slug === featuredSlug) return false;
+    const text = `${p.title} ${p.excerpt} ${p.tags.join(" ")} ${p.body}`.toLowerCase();
+    return q === "" || text.includes(q);
   });
 
   grid.style.display = list.length ? "" : "none";
-  empty.hidden = list.length !== 0;
+  empty.hidden = list.length !== 0 || !!featuredSlug;
+  empty.textContent = q ? "No posts match that search." : "No posts here yet.";
 
   grid.innerHTML = list
     .map(
       (p) => `
-    <article class="post-card" data-slug="${p.slug}">
-      <span class="post-cat">${p.category}</span>
-      <h3>${p.title}</h3>
-      <p class="post-excerpt">${p.excerpt}</p>
+    <article class="post-card" data-slug="${p.slug}" tabindex="0">
+      <h3>${escapeHtml(p.title)}</h3>
+      <p class="post-excerpt">${escapeHtml(p.excerpt)}</p>
       <div class="post-meta"><span>${formatDate(p.date)}</span><span>${p.readingTime}</span></div>
-      <div class="post-tags">${p.tags.map((t) => `<span class="tag">#${t}</span>`).join("")}</div>
+      <div class="post-tags">${p.tags.map((t) => `<span class="tag">#${escapeHtml(t)}</span>`).join("")}</div>
     </article>`
     )
     .join("");
-
-  grid.querySelectorAll(".post-card").forEach((card) =>
-    card.addEventListener("click", () => openArticle(card.dataset.slug))
-  );
 }
-renderPosts();
 
-document.getElementById("blog-categories").addEventListener("click", (e) => {
-  const btn = e.target.closest(".filter-btn");
-  if (!btn) return;
-  document.querySelectorAll("#blog-categories .filter-btn").forEach((b) => b.classList.remove("is-active"));
-  btn.classList.add("is-active");
-  activeCategory = btn.dataset.cat;
-  renderPosts();
-});
+function renderMarkdown(md) {
+  const html = window.marked ? marked.parse(md) : `<pre>${escapeHtml(md)}</pre>`;
+  return window.DOMPurify ? DOMPurify.sanitize(html) : html;
+}
+
+function openArticle(slug, pushHash = true) {
+  const post = POSTS.find((p) => p.slug === slug);
+  if (!post) return;
+  articleContent.innerHTML = `
+    <div class="a-meta">
+      ${post.date ? `<span>Published ${formatDate(post.date)}</span>` : ""}
+      ${post.updated && post.updated !== post.date ? `<span>Updated ${formatDate(post.updated)}</span>` : ""}
+      <span>${post.readingTime} read</span>
+    </div>
+    <h1 id="article-title">${escapeHtml(post.title)}</h1>
+    ${post.sub ? `<p class="a-sub">${escapeHtml(post.sub)}</p>` : ""}
+    <div class="md-body">${renderMarkdown(post.body)}</div>
+    <div class="a-tags">${post.tags.map((t) => `<span class="tag">#${escapeHtml(t)}</span>`).join("")}</div>
+  `;
+  overlay.hidden = false;
+  overlay.scrollTop = 0;
+  document.body.style.overflow = "hidden";
+  document.getElementById("article-close").focus();
+  if (pushHash) history.replaceState(null, "", `#post/${slug}`);
+}
+
+function closeArticle() {
+  overlay.hidden = true;
+  document.body.style.overflow = "";
+  if (location.hash.startsWith("#post/")) history.replaceState(null, "", "#blog");
+}
 
 document.getElementById("blog-search").addEventListener("input", (e) => {
   searchTerm = e.target.value;
   renderPosts();
 });
 
-// const overlay = document.getElementById("article-overlay");
-// const articleContent = document.getElementById("article-content");
-
-// function openArticle(slug) {
-//   const post = POSTS.find((p) => p.slug === slug);
-//   if (!post) return;
-//   articleContent.innerHTML = `
-//     <div class="a-meta">
-//       <span>${post.category}</span>
-//       <span>Published ${formatDate(post.date)}</span>
-//       ${post.updated !== post.date ? `<span>Updated ${formatDate(post.updated)}</span>` : ""}
-//       <span>${post.readingTime} read</span>
-//     </div>
-//     <h1 id="article-title">${post.title}</h1>
-//     <p class="a-sub">${post.sub}</p>
-//     ${post.content}
-//     <div class="a-tags">${post.tags.map((t) => `<span class="tag">#${t}</span>`).join("")}</div>
-//   `;
-//   overlay.hidden = false;
-//   document.body.style.overflow = "hidden";
-//   document.getElementById("article-close").focus();
-// }
-
-function closeArticle() {
-  overlay.hidden = true;
-  document.body.style.overflow = "";
+function onCardActivate(e) {
+  const card = e.target.closest("[data-slug]");
+  if (!card) return;
+  if (e.type === "keydown" && e.key !== "Enter") return;
+  openArticle(card.dataset.slug);
 }
+["click", "keydown"].forEach((evt) => {
+  document.getElementById("post-grid").addEventListener(evt, onCardActivate);
+  document.getElementById("featured-post").addEventListener(evt, onCardActivate);
+});
 
 document.getElementById("article-close").addEventListener("click", closeArticle);
 overlay.addEventListener("click", (e) => { if (e.target === overlay) closeArticle(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !overlay.hidden) closeArticle(); });
+
+loadPosts()
+  .then((posts) => {
+    POSTS = posts;
+    renderPosts();
+    // Support direct links like index.html#post/hello-world
+    const m = location.hash.match(/^#post\/(.+)$/);
+    if (m) openArticle(decodeURIComponent(m[1]), false);
+  })
+  .catch((err) => {
+    console.error(err);
+    const empty = document.getElementById("blog-empty");
+    empty.hidden = false;
+    empty.textContent = location.protocol === "file:"
+      ? "Posts can't load from a local file — run a local web server (e.g. `npx serve`) or view the live site."
+      : "Couldn't load posts right now.";
+  });
+
+/* =========================================================
+   VISITOR COUNTER — uses the free Abacus counter API
+   (https://abacus.jasoncameron.dev), no account needed.
+   Counts once per browser session, so refreshes don't inflate it.
+   Hidden if the service is unreachable or the page is opened locally.
+========================================================= */
+(function visitorCounter() {
+  const COUNTER_URL = "https://abacus.jasoncameron.dev";
+  const NAMESPACE = "thapadeepak-com-np";
+  const KEY = "site-visits";
+  if (location.protocol === "file:") return;
+
+  let alreadyCounted = false;
+  try { alreadyCounted = sessionStorage.getItem("visit-counted") === "1"; } catch (e) {}
+  const action = alreadyCounted ? "get" : "hit";
+
+  fetch(`${COUNTER_URL}/${action}/${NAMESPACE}/${KEY}`)
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((data) => {
+      if (typeof data.value !== "number") return;
+      try { sessionStorage.setItem("visit-counted", "1"); } catch (e) {}
+      document.getElementById("visitor-number").textContent = data.value.toLocaleString();
+      document.getElementById("visitor-count").hidden = false;
+    })
+    .catch(() => {});
+})();
 
 /* =========================================================
    NEWSLETTER FORM (client-side demo — wire to a real
